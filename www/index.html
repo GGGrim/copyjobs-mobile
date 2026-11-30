@@ -73,7 +73,7 @@
       <h2 id="preisliste-titel">Preisliste bearbeiten</h2>
     </div>
     <p class="hinweis">Produkt antippen, um seine Preise, Aufpreise, Rabatte und Gebühren zu ändern.
-      Änderungen gelten nur auf diesem Gerät – zum Übertragen in den Einstellungen exportieren.</p>
+      Änderungen gelten nur auf diesem Gerät<span class="nur-app"> – zum Übertragen in den Einstellungen exportieren</span>.</p>
     <div id="preisliste-inhalt"></div>
   </section>
 
@@ -200,6 +200,8 @@
       <span class="ab">›</span>
     </button>
 
+    <!-- Export/Import nur in der Android-App: Die Web-App bekommt ihre Preisliste zentral über GitHub -->
+    <div class="nur-app">
     <h3>Preise sichern / übertragen</h3>
     <p class="hinweis">Die komplette Preisliste im Format <code>preisliste.json</code> – zum Sichern,
       für andere Geräte oder andere Software.</p>
@@ -226,6 +228,7 @@
       </div>
     </div>
     <input id="import-datei" type="file" accept=".json,application/json" hidden>
+    </div>
     <p id="einstellungen-meldung" class="meldung" hidden></p>
 
     <h3>Zurücksetzen</h3>

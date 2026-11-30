@@ -11,6 +11,13 @@ import { zeigeEditor, sammle } from "./editor.js";
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+// ---------- Android-App oder Web-App? ----------
+// Die Android-App arbeitet lokal und braucht Export/Import der Preisliste.
+// Die Web-App (GitHub Pages) bekommt ihre Preisliste zentral über data/preisliste.json –
+// dort sind alle Elemente mit class="nur-app" ausgeblendet.
+const IST_ANDROID_APP = window.Capacitor?.getPlatform?.() === "android";
+if (!IST_ANDROID_APP) document.querySelectorAll(".nur-app").forEach((el) => { el.hidden = true; });
+
 // ---------- Preisliste laden (vor allem anderen, alles Weitere braucht die Produkte) ----------
 try {
   await speicher.ladePreisliste();
@@ -1236,7 +1243,7 @@ const APP_VERSION = "1.4";
 const APP_BUILD = 5;
 
 function zeigeAppInfo() {
-  const umgebung = window.Capacitor?.getPlatform?.() === "android" ? "Android-App" : "Web-App";
+  const umgebung = IST_ANDROID_APP ? "Android-App" : "Web-App";
   $("#app-info").innerHTML =
     `Copyjobs Mobile · Version ${APP_VERSION} (Build ${APP_BUILD}) · ${umgebung}<br>` +
     `Preisliste: Stand ${esc(speicher.stand())}<br>` +
