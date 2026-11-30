@@ -1242,8 +1242,8 @@ $("#einstellungen-oeffnen").addEventListener("click", () => {
 
 // ---------- App-Info (ganz unten in den Einstellungen) ----------
 // Bei neuen Versionen mit versionName/versionCode in android/app/build.gradle abgleichen.
-const APP_VERSION = "1.4";
-const APP_BUILD = 5;
+const APP_VERSION = "1.5";
+const APP_BUILD = 6;
 
 function zeigeAppInfo() {
   const umgebung = IST_ANDROID_APP ? "Android-App" : "Web-App";
