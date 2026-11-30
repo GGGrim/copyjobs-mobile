@@ -1,5 +1,7 @@
 # Copyjobs Mobile
 
+📘 **[Anleitung als PDF](Copyjobs-Mobile-Anleitung.pdf)** · 🌐 **[Web-App öffnen](https://gggrim.github.io/copyjobs-mobile/)** · 📱 **[Android-App (Releases)](https://github.com/GGGrim/copyjobs-mobile/releases)**
+
 Technischer Name/Ordner: `produktrechner`, Android-Paket `de.copyshop.produktrechner` (nicht ändern – sonst gilt die App als neue App, Updates und gespeicherte Daten gehen verloren).
 
 Preisrechner für Copyshop-Produkte mit Mengenrabatten. Er läuft als PWA im Browser und als Android-App über Capacitor. Der Code ist reines JavaScript ohne Build-Schritt.
