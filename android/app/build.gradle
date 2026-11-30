@@ -16,6 +16,20 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Signierschlüssel liegt im Projekt (signing/debug.keystore, per .gitignore nicht auf GitHub),
+    // damit Updates auf allen Rechnern mit demselben Schlüssel gebaut werden.
+    // Fehlt die Datei, nimmt Gradle wie gewohnt ~/.android/debug.keystore.
+    def projektSchluessel = rootProject.file('../signing/debug.keystore')
+    if (projektSchluessel.exists()) {
+        signingConfigs {
+            debug {
+                storeFile projektSchluessel
+                storePassword 'android'
+                keyAlias 'androiddebugkey'
+                keyPassword 'android'
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
