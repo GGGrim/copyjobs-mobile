@@ -46,6 +46,14 @@ function ladeAenderungen() {
 
 let aenderungen = ladeAenderungen();
 
+/**
+ * Web-App: Es gilt nur die zentrale preisliste.json. Gespeicherte Geräte-Änderungen
+ * werden ignoriert (aber nicht gelöscht).
+ */
+export function nurZentralePreisliste() {
+  aenderungen = {};
+}
+
 function sichern() {
   try {
     localStorage.setItem(SCHLUESSEL, JSON.stringify(aenderungen));

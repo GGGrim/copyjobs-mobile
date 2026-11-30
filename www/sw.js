@@ -1,7 +1,7 @@
 // Service Worker: macht die PWA im Browser offline nutzbar.
 // Bei jeder Änderung an Dateien oder Preisen die Version hochzählen,
 // sonst sehen bereits installierte Geräte die alte Fassung.
-const VERSION = "v48";
+const VERSION = "v49";
 const DATEIEN = [
   "./",
   "index.html",

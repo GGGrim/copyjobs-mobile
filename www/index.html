@@ -194,13 +194,14 @@
       </div>
     </section>
 
-    <h3>Preise</h3>
-    <button id="preisliste-oeffnen" class="zeile">
+    <!-- Preise bearbeiten, Export/Import und Zurücksetzen nur in der Android-App:
+         Die Web-App bekommt ihre Preisliste zentral über GitHub -->
+    <h3 class="nur-app">Preise</h3>
+    <button id="preisliste-oeffnen" class="zeile nur-app">
       <span>✎ Preisliste bearbeiten<small id="einstellungen-status"></small></span>
       <span class="ab">›</span>
     </button>
 
-    <!-- Export/Import nur in der Android-App: Die Web-App bekommt ihre Preisliste zentral über GitHub -->
     <div class="nur-app">
     <h3>Preise sichern / übertragen</h3>
     <p class="hinweis">Die komplette Preisliste im Format <code>preisliste.json</code> – zum Sichern,
@@ -231,8 +232,10 @@
     </div>
     <p id="einstellungen-meldung" class="meldung" hidden></p>
 
+    <div class="nur-app">
     <h3>Zurücksetzen</h3>
     <button id="alles-reset" class="knopf-zweit gefahr">Alle Preisänderungen verwerfen</button>
+    </div>
 
     <p id="app-info" class="app-info"></p>
   </section>
