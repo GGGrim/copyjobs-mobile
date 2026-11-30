@@ -1,0 +1,20 @@
+{
+  "name": "produktrechner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Preisrechner für Copyshop-Produkte mit Mengenrabatten (PWA + Capacitor/Android)",
+  "scripts": {
+    "start": "npx serve www",
+    "test": "node --test tests/*.test.js",
+    "sync": "npx cap sync android",
+    "android": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
+  }
+}

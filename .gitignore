@@ -1,0 +1,28 @@
+# Abhängigkeiten (werden mit `npm install` geholt)
+node_modules/
+
+# Fertige APKs (zum Weitergeben besser als GitHub-Release hochladen)
+apk/
+*.apk
+*.aab
+
+# Android: Build-Ausgaben und lokale Einstellungen
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+android/.idea/
+android/*.iml
+android/app/*.iml
+*.keystore
+*.jks
+
+# Von `npx cap sync` erzeugt (Kopie von www/)
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+
+# System
+.DS_Store
+Thumbs.db

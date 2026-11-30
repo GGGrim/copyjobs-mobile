@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "unsichere-preise.schema.json",
+  "title": "Unsichere Preise (produktrechner-unsichere-preise)",
+  "description": "Prüfhinweise zur Preisliste: Preise, die noch Platzhalter oder auffällig sind. Gehört nicht zur Preisliste selbst (preisliste.json enthält nur Staffeln und Preise). Der Produktrechner markiert diese Preise zum Nachrechnen; andere Software kann die Datei ignorieren.",
+  "type": "object",
+  "required": ["format", "formatVersion", "eintraege"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "produktrechner-unsichere-preise" },
+    "formatVersion": { "const": 1 },
+    "stand": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "eintraege": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["produkt", "grund"],
+        "additionalProperties": false,
+        "properties": {
+          "produkt": {
+            "description": "id des Produkts in preisliste.json.",
+            "type": "string"
+          },
+          "auswahl": {
+            "description": "Variante wie in preisliste.json (varianten[].auswahl). Fehlt sie, gilt der Eintrag für Produkte ohne Auswahl.",
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          },
+          "mengen": {
+            "description": "Betroffene Staffelgrenzen bzw. Paketgrößen (Werte aus staffeln/pakete, z. B. [1000]). Fehlt das Feld, ist die ganze Preiszeile unsicher.",
+            "type": "array",
+            "items": { "type": "number", "minimum": 0 },
+            "minItems": 1
+          },
+          "grund": {
+            "description": "Kurzer Hinweis, der in der App beim Preis angezeigt wird.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

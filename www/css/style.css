@@ -1,0 +1,557 @@
+/* ---------- Farbschemata ----------
+   data-thema (hell | dunkel | amoled) und data-kontrast="hoch" setzt js/darstellung.js am <html>. */
+:root {
+  --blau: #1f6feb;
+  --blau-hell: #e7f0ff;
+  --auf-blau: #ffffff;   /* Text/Symbole auf der Akzentfarbe */
+  --gruen: #1a7f37;
+  --rot: #cf222e;
+  --text: #1f2328;
+  --grau: #656d76;
+  --linie: #d8dee4;
+  --flaeche: #ffffff;
+  --hintergrund: #f6f8fa;
+  --schatten: rgb(0 0 0 / 0.25);
+  --rand: 1px;
+  --radius: 12px;
+  color-scheme: light;
+}
+
+:root[data-thema="dunkel"] {
+  --blau: #4c8dff;
+  --blau-hell: #1c2b45;
+  --gruen: #3fb950;
+  --rot: #f85149;
+  --text: #e6edf3;
+  --grau: #8d96a0;
+  --linie: #30363d;
+  --flaeche: #161b22;
+  --hintergrund: #0d1117;
+  --schatten: rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+/* AMOLED: echtes Schwarz, Karten nur durch feine Linien abgesetzt */
+:root[data-thema="amoled"] {
+  --blau: #4c8dff;
+  --blau-hell: #0f1a2e;
+  --gruen: #3fb950;
+  --rot: #f85149;
+  --text: #e6edf3;
+  --grau: #8d96a0;
+  --linie: #262a30;
+  --flaeche: #000000;
+  --hintergrund: #000000;
+  --schatten: rgb(76 141 255 / 0.35);
+  color-scheme: dark;
+}
+
+/* Hoher Kontrast – hell */
+:root[data-kontrast="hoch"] {
+  --blau: #0040a8;
+  --blau-hell: #d6e4ff;
+  --gruen: #0a5c22;
+  --rot: #a40e1c;
+  --text: #000000;
+  --grau: #24292f;
+  --linie: #000000;
+  --flaeche: #ffffff;
+  --hintergrund: #ffffff;
+  --rand: 2px;
+}
+
+/* Hoher Kontrast – dunkel / AMOLED */
+:root[data-kontrast="hoch"][data-thema="dunkel"],
+:root[data-kontrast="hoch"][data-thema="amoled"] {
+  --blau: #8cc4ff;
+  --blau-hell: #0a2a55;
+  --gruen: #7ee787;
+  --rot: #ff8a85;
+  --text: #ffffff;
+  --grau: #e6edf3;
+  --linie: #ffffff;
+  --flaeche: #000000;
+  --hintergrund: #000000;
+}
+:root[data-kontrast="hoch"] .chip.aktiv,
+:root[data-kontrast="hoch"] .knopf-haupt,
+:root[data-kontrast="hoch"] .verknuepfen.aktiv { color: var(--hintergrund); font-weight: 600; }
+:root[data-kontrast="hoch"] .posten-titel .name,
+:root[data-kontrast="hoch"] .gesamtleiste strong { font-weight: 800; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--hintergrund);
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  -webkit-tap-highlight-color: transparent;
+}
+
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* ---------- Kopf ---------- */
+.kopf {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; gap: 4px;
+  background: var(--hintergrund);
+  padding: calc(8px + env(safe-area-inset-top)) 12px 4px 16px;
+}
+/* Abstand zwischen Kopfleiste und Liste, damit beides sich klar absetzt */
+main { padding-top: 14px; }
+
+/* Titel: Icon (Platzhalter) mittig neben zwei Zeilen – klein „Copyjobs Mobile“, groß „Rechner“ */
+.marke { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+/* App-Logo (Seitenverhältnis 800 : 960) – eigene Farben, daher ohne Hintergrund */
+.marke-icon { flex: none; display: block; width: 35px; height: 42px; }
+.marke-text { min-width: 0; display: flex; flex-direction: column; }
+.marke-name {
+  font-size: 12px; font-weight: 600; letter-spacing: .03em; line-height: 1.2;
+  color: var(--grau); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.kopf h1 { margin: 0; font-size: 24px; line-height: 1.15; }
+.knopf-text { background: none; border: 0; color: var(--blau); padding: 8px 6px; }
+.knopf-text.gefahr { color: var(--rot); }
+#einstellungen-oeffnen { color: var(--grau); font-size: 20px; }
+
+/* ---------- Layout „Von unten“ (Einstellungen → Anordnung der Liste) ----------
+   Kopf (Rechner/Neu/⚙) bleibt oben, direkt darunter die Summe. Die Liste beginnt unten
+   und wächst nach oben: unten der angeheftete Gebühren-Eintrag, darüber die Posten,
+   ganz oben der +-Button. Gut erreichbar mit dem Daumen auf großen Displays.
+   Body ist eine Spalte: Kopf (sticky, Reihenfolge 0) → Summe (sticky unter dem Kopf,
+   Reihenfolge 1) → Liste (füllt den Rest, Inhalt unten bündig). */
+:root[data-layout="unten"] body {
+  display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+:root[data-layout="unten"] .kopf { order: 0; }
+:root[data-layout="unten"] main { order: 2; flex: 1; display: flex; flex-direction: column-reverse; }
+:root[data-layout="unten"] .posten-liste { flex-direction: column-reverse; }
+:root[data-layout="unten"] .kleinauftrag { margin: 10px 12px 4px; }
+:root[data-layout="unten"] .gesamtleiste {
+  order: 1; position: sticky; top: var(--kopf-hoehe, 56px); bottom: auto; z-index: 2;
+  margin: 10px 12px 8px; padding: 12px 16px;
+  border: var(--rand) solid var(--linie); border-radius: var(--radius);
+}
+/* Verknüpfungs-Knopf sitzt zwischen Posten und dem darüber liegenden nächsten Posten */
+:root[data-layout="unten"] .verknuepfen { bottom: auto; top: -21px; }
+/* Auswahllisten klappen nach oben auf (die Posten stehen unten am Bildschirmrand) */
+:root[data-layout="unten"] .dropdown-liste { top: auto; bottom: calc(100% + 4px); }
+
+/* ---------- Angehefteter Eintrag: Kleinauftragsgebühr ---------- */
+.kleinauftrag {
+  display: flex; align-items: center; gap: 12px;
+  margin: 4px 12px 10px; padding: 8px 12px 8px 14px;
+  background: var(--flaeche); border: var(--rand) solid var(--linie); border-radius: var(--radius);
+  font-size: 14px; color: var(--grau);
+}
+.kleinauftrag.an { color: var(--text); border-color: var(--blau); }
+.ka-text { flex: 1; min-width: 0; }
+.ka-text span { font-weight: 600; }
+.ka-text small { display: block; font-size: 12px; color: var(--grau); }
+.ka-betrag { font-size: 16px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Ein/Aus-Schalter */
+.schalter {
+  flex: none; position: relative; width: 44px; height: 26px; padding: 0;
+  border-radius: 999px; border: var(--rand) solid var(--linie); background: var(--hintergrund);
+  transition: background .15s;
+}
+.schalter::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
+  border-radius: 50%; background: var(--grau); transition: transform .15s;
+}
+.schalter[aria-checked="true"] { background: var(--blau); border-color: var(--blau); }
+.schalter[aria-checked="true"]::after { transform: translateX(18px); background: var(--auf-blau); }
+:root[data-kontrast="hoch"] .schalter[aria-checked="true"]::after { background: var(--hintergrund); }
+.schalter:disabled { opacity: .45; cursor: default; }
+
+/* ---------- Postenliste ---------- */
+.posten-liste { list-style: none; margin: 0; padding: 4px 12px; display: flex; flex-direction: column; gap: 14px; }
+.posten {
+  display: flex; align-items: stretch;
+  background: var(--flaeche); border: var(--rand) solid var(--linie); border-radius: var(--radius);
+  padding: 12px 14px 12px 0;
+}
+.posten-inhalt { flex: 1; min-width: 0; }
+
+/* Griff zum Verschieben */
+.griff {
+  flex: none; width: 36px; display: flex; align-items: center; justify-content: center;
+  color: var(--grau); touch-action: none; cursor: grab; user-select: none;
+}
+.posten { position: relative; }
+.posten.zieht {
+  z-index: 4;
+  box-shadow: 0 8px 24px var(--schatten); border-color: var(--blau);
+}
+.posten.zieht .verknuepfen { display: none; }
+.posten.zieht .griff { color: var(--blau); cursor: grabbing; }
+
+/* Verknüpfung zweier Posten: kleiner Knopf mittig auf der Lücke */
+.verknuepfen {
+  position: absolute; z-index: 1; left: 50%; bottom: -21px; transform: translateX(-50%);
+  width: 28px; height: 28px; padding: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--grau); background: var(--flaeche); border: var(--rand) solid var(--linie);
+}
+.verknuepfen.aktiv { color: var(--auf-blau); background: var(--blau); border-color: var(--blau); }
+.posten.link-unten, .posten.link-oben { border-color: var(--blau); }
+
+.posten-kopf { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.posten-titel {
+  flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 0;
+}
+.titel-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.titel-zeile::after { content: "▾"; color: var(--grau); font-size: 12px; }
+.posten.offen .titel-zeile::after { content: "▴"; }
+.posten-titel .name { font-weight: 600; }
+/* Eigenes Feld rechts neben dem Namen, z. B. Papierstärke „120 g“ */
+.titel-wert {
+  font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap;
+  padding: 4px 8px; border-radius: 999px;
+  color: var(--blau); background: var(--blau-hell); border: var(--rand) solid transparent;
+}
+:root[data-kontrast="hoch"] .titel-wert { border-color: var(--blau); }
+.posten-titel small { display: block; color: var(--grau); font-size: 13px; }
+.posten-summe { font-size: 20px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.posten-menge { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.menge-feld {
+  width: 6ch; text-align: center; font-size: 22px; font-weight: 600;
+  padding: 6px; border: var(--rand) solid var(--linie); border-radius: 10px;
+  background: var(--hintergrund); color: var(--text);
+}
+.rund {
+  width: 44px; height: 44px; border-radius: 50%; font-size: 24px; line-height: 1;
+  border: var(--rand) solid var(--linie); background: var(--flaeche); flex: none;
+}
+.posten-menge { flex-wrap: wrap; }
+
+/* Preiseingabe bei AW Arbeitsaufwand / Sonderauftrag */
+.preis-eingabe { display: flex; align-items: center; gap: 6px; }
+.preis-eingabe .mal { color: var(--grau); font-size: 18px; }
+.preis-eingabe .waehrung { color: var(--grau); font-size: 14px; white-space: nowrap; }
+.preis-feld {
+  width: 7ch; text-align: right; font-size: 20px; font-weight: 600;
+  padding: 7px 8px; border: var(--rand) solid var(--linie); border-radius: 10px;
+  background: var(--hintergrund); color: var(--text);
+}
+.preis-feld::placeholder { color: var(--grau); font-weight: 400; }
+
+/* Maße bei m²-Produkten: „à [Breite] × [Höhe] cm“ */
+.masse-eingabe { display: flex; align-items: center; gap: 6px; }
+.masse-eingabe .mal { color: var(--grau); font-size: 16px; }
+.masse-eingabe .waehrung { color: var(--grau); font-size: 14px; }
+.mass-feld {
+  width: 6ch; text-align: center; font-size: 18px; font-weight: 600;
+  padding: 7px 4px; border: var(--rand) solid var(--linie); border-radius: 10px;
+  background: var(--hintergrund); color: var(--text);
+}
+.mass-feld::placeholder { color: var(--grau); font-weight: 400; font-size: 13px; }
+
+.rund svg { display: block; margin: auto; }
+.minus-knopf.loeschen { color: var(--rot); border-color: var(--rot); }
+/* Scharf: rot gefüllt, pulsiert leicht – nächster Tipp löscht */
+.minus-knopf.scharf {
+  color: #fff; background: var(--rot); border-color: var(--rot);
+  animation: scharf-puls 1s ease-in-out infinite;
+}
+:root[data-kontrast="hoch"] .minus-knopf.scharf { color: var(--hintergrund); }
+@keyframes scharf-puls {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--rot) 55%, transparent); }
+  50%      { box-shadow: 0 0 0 6px color-mix(in srgb, var(--rot) 0%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .minus-knopf.scharf { animation: none; } }
+.rund:active, .chip:active, .zeile:active, .posten-plus:active { transform: scale(0.96); }
+
+/* Eigene Auswahlliste (statt <select>, dessen Android-Fenster das Farbschema ignoriert) */
+.dropdown { position: relative; display: inline-block; min-width: 55%; margin-top: 4px; }
+.dropdown-knopf {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%;
+  padding: 9px 12px; font-size: 15px; text-align: left;
+  border: var(--rand) solid var(--linie); border-radius: 10px;
+  background: var(--hintergrund); color: var(--text);
+}
+.dropdown-knopf .pfeil { color: var(--grau); font-size: 12px; transition: transform .15s; }
+.dropdown.offen .dropdown-knopf { border-color: var(--blau); }
+.dropdown.offen .pfeil { transform: rotate(180deg); }
+.dropdown-liste {
+  position: absolute; z-index: 6; left: 0; right: 0; top: calc(100% + 4px);
+  list-style: none; margin: 0; padding: 4px;
+  max-height: 50vh; overflow-y: auto;
+  background: var(--flaeche); color: var(--text);
+  border: var(--rand) solid var(--linie); border-radius: 12px;
+  box-shadow: 0 8px 24px var(--schatten);
+}
+.dropdown-liste button {
+  display: block; width: 100%; padding: 10px 12px; text-align: left;
+  background: none; border: 0; border-radius: 8px; font-size: 15px;
+}
+.dropdown-liste button:active { background: var(--blau-hell); }
+.dropdown-liste button.aktiv { color: var(--blau); background: var(--blau-hell); font-weight: 600; }
+.dropdown-liste button.aktiv::after { content: " ✓"; }
+/* Richtung je nach Platz (gesetzt von richteDropdownAus in app.js) */
+.dropdown.nach-oben .dropdown-liste { top: auto; bottom: calc(100% + 4px); }
+.dropdown.nach-unten .dropdown-liste { top: calc(100% + 4px); bottom: auto; }
+
+.einzelpreis { margin-top: 4px; font-size: 13px; color: var(--grau); }
+
+/* Unsichere Preise (Platzhalter, Wunschgröße, hochgerechnet): orange gewellt unterstrichen */
+:root { --unsicher: #f0883e; }
+:root[data-thema="hell"] { --unsicher: #d1600f; }
+.unsicher {
+  text-decoration: underline wavy var(--unsicher);
+  text-decoration-thickness: 2px; text-underline-offset: 5px;
+  text-decoration-skip-ink: none;
+}
+.unsicher-hinweis { margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--unsicher); }
+.preisfeld.unsicher-feld { border-color: var(--unsicher); border-style: dashed; }
+.einzelpreis.fehler { color: var(--rot); }
+
+.optionen { margin-top: 10px; padding-top: 6px; border-top: var(--rand) solid var(--linie); }
+.optionen .hinweis { margin: 4px 0; }
+.optionen-aktionen { display: flex; justify-content: space-between; margin-top: 6px; font-size: 14px; }
+
+.posten-plus {
+  display: block; width: calc(100% - 24px); margin: 12px auto;
+  padding: 14px; font-size: 34px; line-height: 1; font-weight: 300;
+  color: var(--blau); background: none;
+  border: 2px dashed var(--linie); border-radius: var(--radius);
+}
+
+.gesamtleiste {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 3;
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
+  background: var(--flaeche); border-top: var(--rand) solid var(--linie);
+  font-size: 18px;
+}
+.gesamtleiste strong { font-size: 26px; font-variant-numeric: tabular-nums; }
+
+/* ---------- Chips (Optionen) ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0 2px; }
+.chip {
+  flex: none; border: var(--rand) solid var(--linie); background: var(--flaeche);
+  border-radius: 999px; padding: 5px 12px; font-size: 14px;
+}
+.chip.umschalter.aktiv::before { content: "✓ "; }
+.chip.aktiv { background: var(--blau); border-color: var(--blau); color: var(--auf-blau); }
+.gruppe { margin: 6px 0; }
+.gruppe-titel { font-size: 12px; color: var(--grau); }
+
+/* ---------- Listen in Blättern ---------- */
+.liste { list-style: none; margin: 0; padding: 0; }
+.liste li + li { margin-top: 6px; }
+.zeile {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  width: 100%; text-align: left; padding: 14px 16px;
+  background: var(--flaeche); border: var(--rand) solid var(--linie); border-radius: var(--radius);
+}
+.zeile .ab { color: var(--grau); white-space: nowrap; font-size: 13px; }
+.zeile small { display: block; color: var(--grau); font-size: 13px; }
+.badge {
+  display: inline-block; font-size: 11px; padding: 1px 6px; margin-left: 6px; vertical-align: middle;
+  border-radius: 999px; background: var(--blau-hell); color: var(--blau);
+}
+.leer { color: var(--grau); text-align: center; padding: 32px 0; }
+
+/* ---------- Blätter (Hinzufügen, Editor, Einstellungen) ---------- */
+.blatt {
+  position: fixed; inset: 0; z-index: 5; overflow-y: auto;
+  background: var(--hintergrund);
+  padding: calc(8px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+}
+.blatt-kopf { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.blatt-kopf h2 { flex: 1; margin: 0; font-size: 19px; }
+
+.hinweis { color: var(--grau); font-size: 14px; margin: 0 0 8px; }
+h3 { font-size: 13px; margin: 18px 0 8px; color: var(--grau); text-transform: uppercase; letter-spacing: .04em; }
+
+.knopf-haupt {
+  width: 100%; padding: 16px; font-size: 17px; font-weight: 600;
+  background: var(--blau); color: var(--auf-blau); border: 0; border-radius: var(--radius);
+}
+.knopf-zweit {
+  width: 100%; padding: 14px; margin-top: 10px; font-size: 16px; font-weight: 500;
+  background: var(--flaeche); color: var(--text); border: var(--rand) solid var(--linie); border-radius: var(--radius);
+}
+.knopf-zweit.gefahr { color: var(--rot); }
+.knopfreihe { display: flex; gap: 8px; }
+.knopfreihe .knopf-zweit { margin-top: 8px; }
+
+.meldung { color: var(--rot); font-weight: 500; margin: 10px 0; }
+.meldung.gut { color: var(--gruen); }
+
+/* ---------- Einstellungen: Darstellung ---------- */
+.einstellungs-karte {
+  margin: 4px 0 28px; padding: 4px 14px 14px;
+  background: var(--flaeche); border: var(--rand) solid var(--linie); border-radius: 16px;
+}
+.einstellungs-karte h3 { margin-top: 14px; }
+.einstellungs-karte .hinweis { margin: 10px 0 0; }
+
+.thema-raster { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.thema-knopf {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 10px 8px 12px; text-align: center;
+  background: var(--hintergrund); border: 2px solid var(--linie); border-radius: 14px;
+}
+.thema-knopf:active, .kontrast-knopf:active { transform: scale(0.97); }
+.thema-knopf.aktiv { border-color: var(--blau); box-shadow: 0 0 0 1px var(--blau); }
+.thema-knopf.aktiv::after {
+  content: "✓"; position: absolute; top: 6px; right: 6px;
+  width: 20px; height: 20px; border-radius: 50%; font-size: 13px; line-height: 20px; font-weight: 700;
+  color: var(--auf-blau); background: var(--blau);
+}
+:root[data-kontrast="hoch"] .thema-knopf.aktiv::after { color: var(--hintergrund); }
+.thema-name { font-weight: 600; margin-top: 6px; }
+.thema-info { font-size: 12px; color: var(--grau); }
+
+/* Kleine Vorschau in den Farben des jeweiligen Schemas (unabhängig vom aktuellen) */
+.vorschau {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 56px; border-radius: 10px; border: 1px solid #d8dee4;
+}
+.vorschau-hell   { background: #ffffff; color: #d29922; }
+.vorschau-dunkel { background: #161b22; color: #e6edf3; border-color: #30363d; }
+.vorschau-amoled { background: #000000; color: #4c8dff; border-color: #262a30; }
+.vorschau-auto   { background: linear-gradient(135deg, #ffffff 50%, #161b22 50%); color: #8d96a0; }
+
+.kontrast-knopf {
+  display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px;
+  padding: 12px; text-align: left;
+  background: var(--hintergrund); border: 2px solid var(--linie); border-radius: 14px;
+}
+.kontrast-knopf.aktiv { border-color: var(--blau); }
+.kontrast-icon {
+  flex: none; width: 44px; height: 44px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: #ffffff; color: #000000; border: 2px solid #000000;
+}
+.kontrast-text { flex: 1; min-width: 0; font-weight: 600; }
+.kontrast-text small { display: block; font-weight: 400; font-size: 12px; color: var(--grau); }
+.schalter-optik {
+  flex: none; position: relative; width: 44px; height: 26px;
+  border-radius: 999px; border: var(--rand) solid var(--linie); background: var(--flaeche);
+}
+.schalter-optik::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
+  border-radius: 50%; background: var(--grau); transition: transform .15s;
+}
+.kontrast-knopf[aria-checked="true"] .schalter-optik { background: var(--blau); border-color: var(--blau); }
+.kontrast-knopf[aria-checked="true"] .schalter-optik::after { transform: translateX(18px); background: var(--hintergrund); }
+
+/* ---------- Einstellungen: Hervorhebung bei hohem Kontrast ---------- */
+.hc-farbe { margin-top: 10px; padding: 12px; border-radius: 14px; border: 2px solid var(--linie); }
+.hc-farbe-titel { display: block; font-weight: 600; margin-bottom: 8px; }
+.hc-farbe-wahl { display: flex; gap: 10px; }
+.hc-knopf {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px; font-weight: 600;
+  background: var(--hintergrund); border: 2px solid var(--linie); border-radius: 12px;
+}
+.hc-knopf.aktiv { outline: 3px solid var(--blau); outline-offset: 2px; }
+.hc-knopf:disabled { opacity: 0.35; cursor: not-allowed; }
+.hc-knopf:disabled .hc-punkt { filter: grayscale(1); }
+.hc-punkt { width: 20px; height: 20px; border-radius: 50%; background: var(--farbe); border: 2px solid #000; box-shadow: 0 0 0 1px #fff; }
+.hc-farbe .hinweis { margin: 8px 0 0; }
+
+/* ---------- Kopf: Icon-Knopf (Verlauf) ---------- */
+.knopf-icon { display: inline-flex; align-items: center; color: var(--grau); }
+.knopf-icon svg { display: block; }
+
+/* ---------- Verlauf gelöschter Listen ---------- */
+.blatt-kopf .minus-knopf { flex: none; }
+.minus-knopf:disabled { opacity: 0.35; cursor: default; animation: none; }
+.verlauf-eintrag { align-items: flex-start; }
+.verlauf-eintrag > span:first-child { min-width: 0; }
+.verlauf-zeit { font-weight: 600; }
+.verlauf-eintrag small { display: block; color: var(--grau); font-size: 13px; margin-top: 2px; }
+.verlauf-rechts { flex: none; text-align: right; white-space: nowrap; }
+.verlauf-rechts small { color: var(--blau); }
+
+/* ---------- Einstellungen: App-Info ganz unten ---------- */
+.app-info { margin: 28px 0 8px; text-align: center; font-size: 12px; line-height: 1.6; color: var(--grau); }
+
+/* ---------- Einstellungen: Import / Export ---------- */
+.austausch-gruppe { margin-top: 12px; }
+.austausch-titel { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--grau); }
+.austausch-gruppe .knopfreihe .knopf-zweit { margin-top: 6px; }
+
+/* ---------- Einstellungen: Akzentfarbe ---------- */
+.akzent-raster { display: flex; flex-wrap: wrap; gap: 10px; }
+.akzent-knopf, .akzent-picker-optik {
+  position: relative; width: 40px; height: 40px; padding: 0; border-radius: 50%;
+  background: var(--farbe); border: 2px solid var(--flaeche);
+  box-shadow: 0 0 0 1px var(--linie);
+}
+.akzent-knopf:active { transform: scale(0.92); }
+.akzent-knopf.aktiv, .akzent-picker.aktiv .akzent-picker-optik { box-shadow: 0 0 0 3px var(--text); }
+.akzent-knopf.aktiv::after, .akzent-picker.aktiv .akzent-picker-optik::after {
+  content: "✓"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 18px; color: var(--auf-blau);
+}
+
+.akzent-eigene { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.akzent-eigene .hinweis { margin: 0; flex-basis: 100%; }
+/* Regenbogen-Kreis öffnet den eigenen Farbwähler (Panel mit drei Reglern) */
+.akzent-picker { position: relative; display: inline-flex; padding: 0; border: 0; background: none; border-radius: 50%; }
+.akzent-picker[aria-expanded="true"] .akzent-picker-optik { box-shadow: 0 0 0 3px var(--blau); }
+
+.akzent-panel {
+  margin-top: 12px; padding: 12px; border-radius: 14px;
+  background: var(--hintergrund); border: var(--rand) solid var(--linie);
+}
+.akzent-vorschau { height: 36px; border-radius: 10px; margin-bottom: 6px; border: 1px solid var(--linie); }
+.regler { display: block; margin-top: 10px; font-size: 13px; color: var(--grau); }
+.regler input[type="range"] {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 28px; margin: 4px 0 0;
+  border-radius: 999px; background: var(--spur, var(--linie)); border: 1px solid var(--linie);
+}
+.regler input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%;
+  background: transparent; border: 3px solid #fff; box-shadow: 0 0 0 1.5px #000, 0 2px 6px rgb(0 0 0 / 0.35);
+}
+.regler input[type="range"]::-moz-range-thumb {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: transparent; border: 3px solid #fff; box-shadow: 0 0 0 1.5px #000;
+}
+.regler input[type="range"]::-moz-range-track { background: transparent; }
+
+.vorschau-layout { background: var(--flaeche); color: var(--text); border-color: var(--linie); }
+.akzent-picker-optik {
+  background:
+    radial-gradient(circle, var(--farbe) 0 40%, transparent 41%),
+    conic-gradient(#ff5f5f, #ffd84d, #5fd068, #4dc6ff, #6f6bff, #e15fff, #ff5f5f);
+}
+.akzent-hex {
+  width: 9ch; padding: 9px 10px; font: 600 15px ui-monospace, monospace; text-transform: uppercase;
+  border: var(--rand) solid var(--linie); border-radius: 10px;
+  background: var(--hintergrund); color: var(--text);
+}
+.akzent-hex.fehlerhaft { border-color: var(--rot); outline: 2px solid var(--rot); }
+
+/* ---------- Preis-Editor ---------- */
+.tabelle-scroll { overflow-x: auto; margin: 0 -4px 8px; padding: 0 4px; }
+.edit-tabelle { border-collapse: collapse; font-size: 14px; }
+.edit-tabelle th { font-weight: 500; color: var(--grau); text-align: left; padding: 4px 6px; white-space: nowrap; }
+.edit-tabelle td { padding: 3px; }
+.preisfeld {
+  width: 5.2em; padding: 8px 6px; font-size: 16px; text-align: right;
+  border: var(--rand) solid var(--linie); border-radius: 8px; background: var(--flaeche); color: var(--text);
+}
+.preisfeld.fehlerhaft { border-color: var(--rot); outline: 2px solid var(--rot); }
+.editzeile { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; }
+.editzeile small, .editblock small { color: var(--grau); }
+.editblock { padding: 6px 0; }
+.editblock .editzeile { padding-left: 12px; }
+
+textarea {
+  width: 100%; font: 13px/1.35 ui-monospace, monospace; padding: 10px;
+  border: var(--rand) solid var(--linie); border-radius: var(--radius); background: var(--flaeche); color: var(--text);
+}
+code { font-size: 13px; }

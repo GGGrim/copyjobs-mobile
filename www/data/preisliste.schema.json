@@ -1,0 +1,249 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "preisliste.schema.json",
+  "title": "Preisliste Copyshop (produktrechner-preisliste)",
+  "description": "Alle Produkte und Preise. Preise in Euro als Zahl mit Punkt (0.25 = 25 Cent). Gelesen vom Produktrechner und von anderer Software.",
+  "type": "object",
+  "required": ["format", "formatVersion", "stand", "waehrung", "produkte"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "produktrechner-preisliste" },
+    "formatVersion": {
+      "description": "Version dieses Formats. Wird nur erhöht, wenn sich die Struktur inkompatibel ändert.",
+      "const": 1
+    },
+    "stand": {
+      "description": "Datum der Preisliste (JJJJ-MM-TT).",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "waehrung": { "const": "EUR" },
+    "produkte": {
+      "description": "Reihenfolge = Reihenfolge der Produkte und Kategorien in der App.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/produkt" }
+    }
+  },
+
+  "$defs": {
+    "preis": {
+      "description": "Preis in Euro.",
+      "type": "number",
+      "minimum": 0
+    },
+    "preiszeile": {
+      "description": "Ein Preis je Staffel bzw. Paketgröße (gleiche Länge wie staffeln/pakete). null = für diese Menge nicht verfügbar bzw. auf Anfrage. Bei Paketen wird eine Menge, deren Paketgröße null ist, zum nächstgrößeren Paket mit Preis berechnet; gibt es keins, ist sie auf Anfrage.",
+      "type": "array",
+      "items": { "anyOf": [{ "$ref": "#/$defs/preis" }, { "type": "null" }] }
+    },
+    "auswahlWerte": {
+      "description": "Gewählte Werte je Auswahl, z. B. { \"Farbe\": \"s/w\", \"Seiten\": \"einseitig\" }. Leer bei Produkten ohne Auswahl.",
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+
+    "produkt": {
+      "type": "object",
+      "required": ["id", "name", "kategorie", "einheit", "preisart"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Eindeutiger Kurzname. Nie ändern – daran hängen Preisänderungen auf den Geräten.",
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "name": { "description": "Anzeigename.", "type": "string" },
+        "kategorie": { "description": "Gruppe in der Produktliste, z. B. \"Kopien\".", "type": "string" },
+        "einheit": { "description": "Mengeneinheit, z. B. \"Seite\", \"Stück\", \"m²\".", "type": "string" },
+        "hinweis": { "description": "Kurzer Text, der im Rechner angezeigt wird.", "type": "string" },
+
+        "preisart": {
+          "description": "staffel = Preis pro Einheit nach Menge; paket = Festpreis für feste Mengen (Zwischenmengen zum Stückpreis des nächstkleineren Pakets, unter dem kleinsten Paket wird dieses ganz berechnet); frei = Preis wird bei der Eingabe eingetippt.",
+          "enum": ["staffel", "paket", "frei"]
+        },
+        "staffeln": {
+          "description": "Nur preisart staffel: Mengengrenzen \"ab …\", aufsteigend. [1, 10, 50] = ab 1, ab 10, ab 50.",
+          "type": "array",
+          "items": { "type": "number", "minimum": 0 },
+          "minItems": 1
+        },
+        "pakete": {
+          "description": "Nur preisart paket: Paketgrößen, aufsteigend.",
+          "type": "array",
+          "items": { "type": "number", "exclusiveMinimum": 0 },
+          "minItems": 1
+        },
+        "auswahl": {
+          "description": "Optionen, die den Preis bestimmen (z. B. Farbe, Format). Kombinationen ohne Eintrag in varianten gibt es nicht.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "werte"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "werte": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+              "standard": {
+                "description": "Vorauswahl: erster Wert (Standard) oder der Wert mit der größten Zahl (z. B. Deckung \"ca. 80 %\").",
+                "enum": ["erster", "hoechster"]
+              }
+            }
+          }
+        },
+        "mengenfaktor": {
+          "description": "Fläche: Formate, die als Vielfaches zählen, z. B. A3 = 2 × A4. Vervielfacht Grundpreis, Staffelmenge UND Aufpreise je Stück (Papier), weil doppelt so viel gedruckt und doppelt so viel Papier verbraucht wird.",
+          "type": "object",
+          "required": ["name", "werte"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string" },
+            "werte": { "type": "object", "additionalProperties": { "type": "number", "exclusiveMinimum": 0 } }
+          }
+        },
+        "seitenfaktor": {
+          "description": "Bedruckte Seiten je Blatt, z. B. beidseitig = 2. Vervielfacht nur Grundpreis und Staffelmenge; Aufpreise je Stück (Papier) zählen weiter nur die Fläche. Beispiel A3 beidseitig: Grundpreis × 4, Papieraufpreis × 2.",
+          "type": "object",
+          "required": ["auswahl", "werte"],
+          "additionalProperties": false,
+          "properties": {
+            "auswahl": { "description": "Name der Auswahl, die die Seiten festlegt (z. B. \"Seiten\").", "type": "string" },
+            "werte": { "type": "object", "additionalProperties": { "type": "number", "exclusiveMinimum": 0 } }
+          }
+        },
+        "varianten": {
+          "description": "Preise je Kombination der auswahl. Ohne auswahl genau ein Eintrag mit auswahl {}.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["auswahl", "preise"],
+            "additionalProperties": false,
+            "properties": {
+              "auswahl": { "$ref": "#/$defs/auswahlWerte" },
+              "preise": { "$ref": "#/$defs/preiszeile" }
+            }
+          }
+        },
+        "standardBeschriftung": {
+          "description": "Beschriftung der Standardoption einer Aufpreis-Gruppe, z. B. { \"Papier\": \"80 g (Standard)\" }.",
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "aufpreise": {
+          "description": "Zuschläge, die man an- oder abwählt.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/aufpreis" }
+        },
+        "rabatt": {
+          "description": "Rabatt pro Vorlage nach eingegebener Menge.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["ab", "prozent"],
+            "additionalProperties": false,
+            "properties": {
+              "ab": { "type": "number", "exclusiveMinimum": 0 },
+              "prozent": { "type": "number", "minimum": 0, "maximum": 100 }
+            }
+          }
+        },
+        "kleinauftrag": {
+          "description": "Gebühr für kleine Aufträge (in der App \"Whatsapp & Email Gebühr\"): liegt die Auftragssumme unter \"unter\", kommt \"gebuehr\" einmal pro Auftrag dazu.",
+          "type": "object",
+          "required": ["unter", "gebuehr"],
+          "additionalProperties": false,
+          "properties": {
+            "unter": { "$ref": "#/$defs/preis" },
+            "gebuehr": { "$ref": "#/$defs/preis" }
+          }
+        },
+        "dezimal": { "description": "Kommazahlen als Menge erlaubt (z. B. m²).", "type": "boolean" },
+        "masseEingabe": {
+          "description": "Eingabe von Anzahl und Breite × Höhe in cm statt der Menge; Menge = Anzahl × Fläche in m².",
+          "type": "boolean"
+        },
+        "wunschgroesse": {
+          "description": "Zusätzlich frei eingebbare Größe. Maße werden auf \"schritt\" cm aufgerundet; Preis wird über die Fläche zwischen den Standardgrößen der genannten Auswahl (Werte wie \"40×60 cm\") interpoliert, über der größten mit der Steigung des letzten Abschnitts weitergerechnet.",
+          "type": "object",
+          "required": ["auswahl", "max"],
+          "additionalProperties": false,
+          "properties": {
+            "auswahl": { "type": "string" },
+            "schritt": { "type": "number", "exclusiveMinimum": 0, "default": 10 },
+            "min": { "type": "number", "exclusiveMinimum": 0 },
+            "max": {
+              "description": "Größtes Format [kurze Seite, lange Seite] in cm.",
+              "type": "array",
+              "items": { "type": "number", "exclusiveMinimum": 0 },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        "mitMenge": {
+          "description": "Nur preisart frei: true = Menge × eingetippter Stückpreis, sonst nur ein eingetippter Betrag.",
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "preisart": { "const": "staffel" } } },
+          "then": { "required": ["staffeln", "varianten"], "not": { "required": ["pakete"] } }
+        },
+        {
+          "if": { "properties": { "preisart": { "const": "paket" } } },
+          "then": { "required": ["pakete", "varianten"], "not": { "required": ["staffeln"] } }
+        },
+        {
+          "if": { "properties": { "preisart": { "const": "frei" } } },
+          "then": { "not": { "anyOf": [{ "required": ["varianten"] }, { "required": ["staffeln"] }, { "required": ["pakete"] }] } }
+        }
+      ]
+    },
+
+    "aufpreis": {
+      "type": "object",
+      "required": ["name", "art"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "gruppe": {
+          "description": "Aufpreise mit gleicher Gruppe schließen sich aus (nur eine Option wählbar).",
+          "type": "string"
+        },
+        "art": {
+          "description": "proStueck = je Einheit; pauschal = einmal pro Posten; prozent = Aufschlag auf den Preis.",
+          "enum": ["proStueck", "pauschal", "prozent"]
+        },
+        "preis": { "$ref": "#/$defs/preis" },
+        "staffeln": {
+          "description": "Mit preise: Aufpreis je Einheit abhängig von der Menge.",
+          "type": "array",
+          "items": { "type": "number", "minimum": 0 }
+        },
+        "preise": { "type": "array", "items": { "$ref": "#/$defs/preis" } },
+        "varianten": {
+          "description": "Aufpreis abhängig von der Auswahl des Produkts.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["auswahl", "preis"],
+            "additionalProperties": false,
+            "properties": {
+              "auswahl": { "$ref": "#/$defs/auswahlWerte" },
+              "preis": { "$ref": "#/$defs/preis" }
+            }
+          }
+        },
+        "prozent": { "type": "number", "minimum": 0 }
+      },
+      "oneOf": [
+        { "required": ["prozent"], "properties": { "art": { "const": "prozent" } } },
+        { "required": ["preis"], "properties": { "art": { "enum": ["proStueck", "pauschal"] } } },
+        { "required": ["staffeln", "preise"], "properties": { "art": { "enum": ["proStueck", "pauschal"] } } },
+        { "required": ["varianten"], "properties": { "art": { "enum": ["proStueck", "pauschal"] } } }
+      ]
+    }
+  }
+}

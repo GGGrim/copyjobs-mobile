@@ -1,0 +1,38 @@
+{
+  "$schema": "./unsichere-preise.schema.json",
+  "format": "produktrechner-unsichere-preise",
+  "formatVersion": 1,
+  "stand": "2026-11-30",
+  "eintraege": [
+    {
+      "produkt": "flyer",
+      "auswahl": { "Farbe": "4-farbig", "Format": "A6", "Seiten": "einseitig", "Papier": "170 g" },
+      "mengen": [1000],
+      "grund": "Auffälliger Wert in der Flyer-Preisliste (günstiger als 135 g)"
+    },
+    {
+      "produkt": "flyer",
+      "auswahl": { "Farbe": "4-farbig", "Format": "A5", "Seiten": "einseitig", "Papier": "135 g" },
+      "mengen": [200, 250],
+      "grund": "Auffälliger Wert in der Flyer-Preisliste (200 und 250 Stück gleich teuer)"
+    },
+    {
+      "produkt": "flyer",
+      "auswahl": { "Farbe": "4-farbig", "Format": "A5", "Seiten": "beidseitig", "Papier": "300 g" },
+      "mengen": [500],
+      "grund": "Auffälliger Wert in der Flyer-Preisliste (günstiger als 250 Stück)"
+    },
+    {
+      "produkt": "flyer",
+      "auswahl": { "Farbe": "4-farbig", "Format": "A4", "Seiten": "beidseitig", "Papier": "135 g" },
+      "mengen": [100],
+      "grund": "Auffälliger Wert in der Flyer-Preisliste (günstiger als 100 g)"
+    },
+    {
+      "produkt": "flyer",
+      "auswahl": { "Farbe": "4-farbig", "Format": "DL", "Seiten": "einseitig", "Papier": "300 g" },
+      "mengen": [500],
+      "grund": "Auffälliger Wert in der Flyer-Preisliste (ungerader Centbetrag 78,28 €)"
+    }
+  ]
+}
